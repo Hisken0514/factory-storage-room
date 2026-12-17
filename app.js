@@ -292,11 +292,25 @@ async function main() {
   const enterFull = root.requestFullscreen || root.webkitRequestFullscreen;
   const exitFull = document.exitFullscreen || document.webkitExitFullscreen;
   const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const noFull = () => hint("此瀏覽器不支援，請用「加入主畫面」後開啟");
-  $("full").onclick = async () => {
+  // iPhone 與 App 內建瀏覽器多半不給網頁全螢幕，改成顯示替代步驟
+  const noFull = () => {
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    $("helptext").textContent = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/.test(ua)
+      ? "你正在 App 內建的瀏覽器裡。\n請從右上角或右下角選單選「用瀏覽器開啟」（Safari 或 Chrome），再按一次全螢幕。"
+      : ios
+        ? "1. 用 Safari 開啟本頁\n2. 按「分享」按鈕\n3. 選「加入主畫面」\n4. 從主畫面的圖示開啟，就是全螢幕"
+        : "請開啟瀏覽器選單，選「加到主畫面」，再從主畫面的圖示開啟。";
+    $("help").hidden = false;
+  };
+  $("helpok").onclick = () => ($("help").hidden = true);
+  $("full").onclick = () => {
+    if (isFull()) return void exitFull.call(document);
     if (!enterFull) return noFull();
-    try { await (isFull() ? exitFull.call(document) : enterFull.call(root)); }
-    catch (e) { noFull(); }
+    try { Promise.resolve(enterFull.call(root)).catch(noFull); }
+    catch (e) { return noFull(); }
+    // 有些瀏覽器不報錯也不動作
+    setTimeout(() => { if (!isFull()) noFull(); }, 800);
   };
   for (const ev of ["fullscreenchange", "webkitfullscreenchange"])
     document.addEventListener(ev, () => ($("full").textContent = isFull() ? "離開全螢幕" : "全螢幕"));

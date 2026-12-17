@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>工廠化學品儲藏室</title>
 <link rel="icon" href="data:,">
 <style>
@@ -29,6 +31,9 @@
   #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(160px + env(safe-area-inset-bottom));
     padding: 6px 14px; border-radius: 20px; background: #000a; font-size: 13px; white-space: nowrap; pointer-events: none; transition: opacity .4s; }
   #load { position: fixed; inset: 0; display: grid; place-items: center; background: #15181a; text-align: center; padding: 20px; }
+  #help { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); padding: 16px 18px; z-index: 2; }
+  #help h2 { margin: 0 0 8px; font-size: 17px; }
+  #helptext { white-space: pre-line; margin-bottom: 14px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -49,6 +54,7 @@
   </div>
 </div>
 <div id="hint"></div>
+<div id="help" class="panel" hidden><h2>這個瀏覽器無法直接全螢幕</h2><div id="helptext"></div><button id="helpok">知道了</button></div>
 <div id="load">載入中…</div>
 <script src="app.js"></script>
 </body>
