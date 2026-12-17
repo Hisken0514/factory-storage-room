@@ -1,1 +1,457 @@
-{"textures": ["galv_spangle.png", "label_back.png", "label_front.png", "gauge_face.png", "tank_nameplate.png", "clock_face.png", "cardboard.png", "wood_pallet.png", "sds_cover.png", "label_spillkit.png", "exit_sign.png", "floor_epoxy.png", "hazard_stripes.png", "sign_chemical.png", "sign_extinguisher.png", "sign_lpg.png", "label_ipa.png", "label_naoh.png", "label_acetone.png", "label_oil.png", "label_hcl.png", "label_naocl.png", "screen_inventory.png"], "groups": [{"title": "IBC 防溢盛盤", "desc": "承接噸桶洩漏液體的盛盤與格柵。", "name": "IBC_Bund_01"}, {"title": "1000 L IBC 噸桶", "desc": "UN 31HA1/Y\n外尺寸 1200 × 1000 × 1160 mm\n標稱 1000 L（滿口約 1060 L）\n內桶 HDPE、外籠鍍鋅鋼管、鋼棧板四向進叉\n出料閥 DN50 蝶閥，上蓋 DN150\n空桶約 60 kg，滿水約 1.06 t\n內容物標示：異丙醇 IPA", "name": "IBC_Tote_01"}, {"title": "IBC 防溢盛盤", "desc": "承接噸桶洩漏液體的盛盤與格柵。", "name": "IBC_Bund_02"}, {"title": "1000 L IBC 噸桶", "desc": "UN 31HA1/Y\n外尺寸 1200 × 1000 × 1160 mm\n標稱 1000 L（滿口約 1060 L）\n內桶 HDPE、外籠鍍鋅鋼管、鋼棧板四向進叉\n出料閥 DN50 蝶閥，上蓋 DN150\n空桶約 60 kg，滿水約 1.06 t\n內容物標示：氫氧化鈉 NaOH", "name": "IBC_Tote_02"}, {"title": "420 L 臥式儲槽", "desc": "鋁色塗裝臥式槽，附液位計與銘牌。", "name": "Tank_Horizontal"}, {"title": "壁鐘", "desc": "壁掛。", "name": "Wall_Clock"}, {"title": "四桶防溢棧板", "desc": "可放置 4 支 200 L 桶。", "name": "Spill_Pallet_SteelDrums"}, {"title": "200 L 鋼桶", "desc": "閉口鋼桶。\n內容物標示：丙酮 Acetone", "name": "Drum_Steel_01"}, {"title": "200 L 鋼桶", "desc": "閉口鋼桶。\n內容物標示：切削液", "name": "Drum_Steel_02"}, {"title": "200 L 鋼桶", "desc": "閉口鋼桶。\n內容物標示：切削液", "name": "Drum_Steel_03"}, {"title": "200 L 鋼桶", "desc": "閉口鋼桶。\n內容物標示：丙酮 Acetone", "name": "Drum_Steel_04"}, {"title": "四桶防溢棧板", "desc": "可放置 4 支 200 L 桶。", "name": "Spill_Pallet_BlueDrums"}, {"title": "200 L 開口塑膠桶", "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：鹽酸 HCl", "name": "Drum_Plastic_01"}, {"title": "200 L 開口塑膠桶", "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：次氯酸鈉 NaOCl", "name": "Drum_Plastic_02"}, {"title": "200 L 開口塑膠桶", "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：鹽酸 HCl", "name": "Drum_Plastic_03"}, {"title": "200 L 開口塑膠桶", "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：次氯酸鈉 NaOCl", "name": "Drum_Plastic_04"}, {"title": "200 L 開口塑膠桶", "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：次氯酸鈉 NaOCl", "name": "Drum_Plastic_05"}, {"title": "鋼瓶固定架", "desc": "附鏈條，防止鋼瓶傾倒。", "name": "LPG_Cylinder_Rack"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_01"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_02"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_03"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_04"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_05"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_06"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_07"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_08"}, {"title": "20 kg LPG 鋼瓶", "desc": "液化石油氣鋼瓶。", "name": "LPG_Cylinder_09"}, {"title": "料架 1500", "desc": "寬 1.5 m、高 1.8 m 層架。", "name": "Rack_Shelving"}, {"title": "20 L 方桶", "desc": "塑膠手提桶。", "name": "Shelf_01_JerryCan"}, {"title": "20 L 方桶", "desc": "塑膠手提桶。", "name": "Shelf_02_JerryCan"}, {"title": "20 L 方桶", "desc": "塑膠手提桶。", "name": "Shelf_03_JerryCan"}, {"title": "紙箱 40×30×28", "desc": "單位 cm。", "name": "Shelf_04_Carton"}, {"title": "紙箱 50×35×30", "desc": "單位 cm。", "name": "Shelf_05_Carton"}, {"title": "紙箱 40×30×28", "desc": "單位 cm。", "name": "Shelf_06_Carton"}, {"title": "20 L 方桶", "desc": "塑膠手提桶。", "name": "Shelf_07_JerryCan"}, {"title": "紙箱 40×30×28", "desc": "單位 cm。", "name": "Shelf_08_Carton"}, {"title": "紙箱 40×30×28", "desc": "單位 cm。", "name": "Shelf_09_Carton"}, {"title": "紙箱 30×22×20", "desc": "單位 cm。", "name": "Shelf_10_Carton"}, {"title": "紙箱 30×22×20", "desc": "單位 cm。", "name": "Shelf_11_Carton"}, {"title": "紙箱 50×35×30", "desc": "單位 cm。", "name": "Shelf_12_Carton"}, {"title": "紙箱 30×22×20", "desc": "單位 cm。", "name": "Shelf_13_Carton"}, {"title": "紙箱 30×22×20", "desc": "單位 cm。", "name": "Shelf_14_Carton"}, {"title": "紙箱 40×30×28", "desc": "單位 cm。", "name": "Shelf_15_Carton"}, {"title": "木棧板 1200×1000", "desc": "單位 mm。", "name": "Wood_Pallet_01"}, {"title": "木棧板 1200×1000", "desc": "單位 mm。", "name": "Wood_Pallet_02"}, {"title": "木棧板 1200×1000", "desc": "單位 mm。", "name": "Wood_Pallet_03"}, {"title": "木棧板 1200×1000", "desc": "單位 mm。", "name": "Wood_Pallet_04"}, {"title": "油壓拖板車", "desc": "手動搬運棧板用。", "name": "Pallet_Jack"}, {"title": "辦公桌 120×70", "desc": "附活動櫃與桌上物品。", "name": "Office_Desk"}, {"title": "辦公椅", "desc": "", "name": "Office_Chair"}, {"title": "垃圾桶", "desc": "", "name": "Trash_Bin"}, {"title": "SDS 安全資料表架", "desc": "壁掛。", "name": "SDS_Holder"}, {"title": "洩漏應變工具桶 120 L", "desc": "附輪。", "name": "SpillKit_Bin"}, {"title": "Room_Storage", "desc": "", "name": "Room_Storage"}], "camera": {"pos": [-0.8, 1.62, 2.12], "yaw": 157.74, "pitch": 11.77}, "bounds": {"min": [-2.75, 0.35, -2.25], "max": [2.75, 3.05, 2.25]}, "lights": [[1.5, 3.1599999999999997, 1.3], [1.5, 3.1599999999999997, -1.3], [-1.5, 3.1599999999999997, 1.3], [-1.5, 3.1599999999999997, -1.3]]}
+{
+ "textures": [
+  "galv_spangle.png",
+  "label_back.png",
+  "label_front.png",
+  "gauge_face.png",
+  "tank_nameplate.png",
+  "clock_face.png",
+  "cardboard.png",
+  "wood_pallet.png",
+  "sds_cover.png",
+  "label_spillkit.png",
+  "exit_sign.png",
+  "floor_epoxy.png",
+  "hazard_stripes.png",
+  "sign_chemical.png",
+  "sign_extinguisher.png",
+  "sign_lpg.png",
+  "label_ipa.png",
+  "label_naoh.png",
+  "label_acetone.png",
+  "label_oil.png",
+  "label_hcl.png",
+  "label_naocl.png",
+  "screen_inventory.png",
+  "label_ethanol.png",
+  "label_h2o2.png"
+ ],
+ "groups": [
+  {
+   "title": "IBC 防溢盛盤",
+   "desc": "承接噸桶洩漏液體的盛盤與格柵。",
+   "name": "IBC_Bund_01"
+  },
+  {
+   "title": "1000 L IBC 噸桶",
+   "desc": "UN 31HA1/Y\n外尺寸 1200 × 1000 × 1160 mm\n標稱 1000 L（滿口約 1060 L）\n內桶 HDPE、外籠鍍鋅鋼管、鋼棧板四向進叉\n出料閥 DN50 蝶閥，上蓋 DN150\n空桶約 60 kg，滿水約 1.06 t\n內容物標示：異丙醇 IPA",
+   "name": "IBC_Tote_01",
+   "sds": "ipa"
+  },
+  {
+   "title": "IBC 防溢盛盤",
+   "desc": "承接噸桶洩漏液體的盛盤與格柵。",
+   "name": "IBC_Bund_02"
+  },
+  {
+   "title": "1000 L IBC 噸桶",
+   "desc": "UN 31HA1/Y\n外尺寸 1200 × 1000 × 1160 mm\n標稱 1000 L（滿口約 1060 L）\n內桶 HDPE、外籠鍍鋅鋼管、鋼棧板四向進叉\n出料閥 DN50 蝶閥，上蓋 DN150\n空桶約 60 kg，滿水約 1.06 t\n內容物標示：氫氧化鈉 NaOH",
+   "name": "IBC_Tote_02",
+   "sds": "naoh"
+  },
+  {
+   "title": "壁鐘",
+   "desc": "壁掛。",
+   "name": "Wall_Clock"
+  },
+  {
+   "title": "四桶防溢棧板",
+   "desc": "可放置 4 支 200 L 桶。",
+   "name": "Spill_Pallet_SteelDrums"
+  },
+  {
+   "title": "200 L 鋼桶",
+   "desc": "閉口鋼桶。\n內容物標示：丙酮 Acetone",
+   "name": "Drum_Steel_01",
+   "sds": "acetone"
+  },
+  {
+   "title": "200 L 鋼桶",
+   "desc": "閉口鋼桶。\n內容物標示：切削液",
+   "name": "Drum_Steel_02",
+   "sds": "oil"
+  },
+  {
+   "title": "200 L 鋼桶",
+   "desc": "閉口鋼桶。\n內容物標示：切削液",
+   "name": "Drum_Steel_03",
+   "sds": "oil"
+  },
+  {
+   "title": "200 L 鋼桶",
+   "desc": "閉口鋼桶。\n內容物標示：丙酮 Acetone",
+   "name": "Drum_Steel_04",
+   "sds": "acetone"
+  },
+  {
+   "title": "四桶防溢棧板",
+   "desc": "可放置 4 支 200 L 桶。",
+   "name": "Spill_Pallet_BlueDrums"
+  },
+  {
+   "title": "200 L 開口塑膠桶",
+   "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：鹽酸 HCl",
+   "name": "Drum_Plastic_01",
+   "sds": "hcl"
+  },
+  {
+   "title": "200 L 開口塑膠桶",
+   "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：次氯酸鈉 NaOCl",
+   "name": "Drum_Plastic_02",
+   "sds": "naocl"
+  },
+  {
+   "title": "200 L 開口塑膠桶",
+   "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：鹽酸 HCl",
+   "name": "Drum_Plastic_03",
+   "sds": "hcl"
+  },
+  {
+   "title": "200 L 開口塑膠桶",
+   "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：次氯酸鈉 NaOCl",
+   "name": "Drum_Plastic_04",
+   "sds": "naocl"
+  },
+  {
+   "title": "200 L 開口塑膠桶",
+   "desc": "HDPE 開口桶，附束環上蓋。\n內容物標示：次氯酸鈉 NaOCl",
+   "name": "Drum_Plastic_05",
+   "sds": "naocl"
+  },
+  {
+   "title": "料架 1500",
+   "desc": "寬 1.5 m、高 1.8 m 層架。\n最下層：黃色瓶（過氧化氫 35%）、藍色瓶（乙醇 95%）\n第二層：白色瓶（異丙醇 IPA）\n上層：紙箱備品",
+   "name": "Rack_Shelving"
+  },
+  {
+   "title": "紙箱 40×30×28",
+   "desc": "單位 cm。",
+   "name": "Shelf_08_Carton"
+  },
+  {
+   "title": "紙箱 40×30×28",
+   "desc": "單位 cm。",
+   "name": "Shelf_09_Carton"
+  },
+  {
+   "title": "紙箱 30×22×20",
+   "desc": "單位 cm。",
+   "name": "Shelf_10_Carton"
+  },
+  {
+   "title": "紙箱 30×22×20",
+   "desc": "單位 cm。",
+   "name": "Shelf_11_Carton"
+  },
+  {
+   "title": "紙箱 50×35×30",
+   "desc": "單位 cm。",
+   "name": "Shelf_12_Carton"
+  },
+  {
+   "title": "紙箱 30×22×20",
+   "desc": "單位 cm。",
+   "name": "Shelf_13_Carton"
+  },
+  {
+   "title": "紙箱 30×22×20",
+   "desc": "單位 cm。",
+   "name": "Shelf_14_Carton"
+  },
+  {
+   "title": "紙箱 40×30×28",
+   "desc": "單位 cm。",
+   "name": "Shelf_15_Carton"
+  },
+  {
+   "title": "木棧板 1200×1000",
+   "desc": "單位 mm。",
+   "name": "Wood_Pallet_01"
+  },
+  {
+   "title": "木棧板 1200×1000",
+   "desc": "單位 mm。",
+   "name": "Wood_Pallet_02"
+  },
+  {
+   "title": "木棧板 1200×1000",
+   "desc": "單位 mm。",
+   "name": "Wood_Pallet_03"
+  },
+  {
+   "title": "木棧板 1200×1000",
+   "desc": "單位 mm。",
+   "name": "Wood_Pallet_04"
+  },
+  {
+   "title": "油壓拖板車",
+   "desc": "手動搬運棧板用。",
+   "name": "Pallet_Jack"
+  },
+  {
+   "title": "辦公桌 120×70",
+   "desc": "附活動櫃與桌上物品。",
+   "name": "Office_Desk"
+  },
+  {
+   "title": "辦公椅",
+   "desc": "",
+   "name": "Office_Chair"
+  },
+  {
+   "title": "垃圾桶",
+   "desc": "",
+   "name": "Trash_Bin"
+  },
+  {
+   "title": "SDS 安全資料表架",
+   "desc": "壁掛。\n點一下打開資料夾，可查看 8 份化學品的 SDS 與 GHS 標示，並找出每份 SDS 對應的容器。",
+   "name": "SDS_Holder"
+  },
+  {
+   "title": "洩漏應變工具桶 120 L",
+   "desc": "附輪。",
+   "name": "SpillKit_Bin"
+  },
+  {
+   "title": "Room_Storage",
+   "desc": "",
+   "name": "Room_Storage"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_01",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_02",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_03",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_04",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_05",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_06",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_07",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_08",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_09",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_10",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_11",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（黃）",
+   "name": "Bottle_12",
+   "sds": "h2o2",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：過氧化氫 35%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_13",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_14",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_15",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（藍）",
+   "name": "Bottle_16",
+   "sds": "ethanol",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：乙醇 95%"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_17",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_18",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_19",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_20",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_21",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_22",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_23",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_24",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_25",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_26",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_27",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_28",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_29",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_30",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_31",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  },
+  {
+   "title": "4 L 化學品瓶（白）",
+   "name": "Bottle_32",
+   "sds": "ipa",
+   "desc": "HDPE 4 L 化學品瓶。\n內容物標示：異丙醇 IPA"
+  }
+ ],
+ "camera": {
+  "pos": [
+   -0.8,
+   1.62,
+   2.12
+  ],
+  "yaw": 157.74,
+  "pitch": 11.77
+ },
+ "bounds": {
+  "min": [
+   -2.75,
+   0.35,
+   -2.25
+  ],
+  "max": [
+   2.75,
+   3.05,
+   2.25
+  ]
+ },
+ "lights": [
+  [
+   1.5,
+   3.1599999999999997,
+   1.3
+  ],
+  [
+   1.5,
+   3.1599999999999997,
+   -1.3
+  ],
+  [
+   -1.5,
+   3.1599999999999997,
+   1.3
+  ],
+  [
+   -1.5,
+   3.1599999999999997,
+   -1.3
+  ]
+ ]
+}

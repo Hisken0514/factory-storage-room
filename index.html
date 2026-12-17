@@ -37,6 +37,42 @@
   #help { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); padding: 16px 18px; z-index: 2; }
   #help h2 { margin: 0 0 8px; font-size: 17px; }
   #helptext { white-space: pre-line; margin-bottom: 14px; }
+
+  #top { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 20px); }
+  #sdsline { margin-top: 6px; font-size: 13px; color: #ffd27a; }
+  #sds { right: 10px; top: calc(62px + env(safe-area-inset-top)); bottom: 10px; width: min(420px, calc(100% - 20px));
+    display: flex; flex-direction: column; z-index: 1; overflow: hidden; }
+  #sdshead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #ffffff1f; }
+  #sdshead h2 { flex: 1; margin: 0; font-size: 17px; }
+  #sdsbody { flex: 1; overflow: auto; padding: 10px 14px 16px; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
+  .sdsitem { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; margin-bottom: 8px; padding: 8px 10px; }
+  .sdsitem b { display: block; }
+  .sdsitem small { color: #aab4b9; }
+  .pics { display: flex; gap: 4px; flex: none; }
+  .pics img { width: 34px; height: 34px; }
+  .big .pics img { width: 62px; height: 62px; }
+  .sig { display: inline-block; padding: 1px 10px; border-radius: 6px; font-weight: 700; background: #c0262d; color: #fff; }
+  .sig.warn { background: #e8a317; color: #111; }
+  .lab { width: 100%; border-radius: 6px; margin: 8px 0; background: #fff; }
+  details { border-top: 1px solid #ffffff1a; padding: 6px 0; }
+  summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 13px; color: #c6ced2; }
+  .kv dt { color: #8f9ba1; }
+  ul.h { margin: 4px 0; padding-left: 18px; font-size: 13px; color: #c6ced2; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .cont { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; }
+  .cont span { flex: 1; }
+  .cont button { min-height: 34px; padding: 0 10px; }
+  .note { font-size: 12px; color: #8f9ba1; margin-top: 12px; }
+  #pins { position: fixed; inset: 0; pointer-events: none; }
+  .pin { position: absolute; transform: translate(-50%, -100%); color: #ffd27a; font-size: 18px; text-shadow: 0 0 4px #000; }
+  #quiz { left: 50%; transform: translateX(-50%); top: calc(62px + env(safe-area-inset-top)); width: min(420px, calc(100% - 20px));
+    padding: 10px 14px; text-align: center; z-index: 1; }
+  #quizq { font-size: 16px; font-weight: 600; }
+  #quizs { font-size: 13px; color: #aab4b9; margin-top: 2px; }
+  #quiz .pics { justify-content: center; margin-top: 6px; }
+  #quiz.ok { border-color: #3fbf6f; } #quiz.bad { border-color: #e04848; }
+  @media (max-width: 600px) { #top { gap: 6px; } #top button { padding: 0 8px; font-size: 13px; min-width: 0; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -44,11 +80,13 @@
 <canvas id="c"></canvas>
 <div id="joy"><div id="knob"></div></div>
 <div id="updown"><button id="up" aria-label="上升">▲</button><button id="down" aria-label="下降">▼</button></div>
-<div id="top"><button id="full">全螢幕</button><button id="reset">還原擺設</button><button id="home">回原點</button></div>
+<div id="top"><button id="sdsbtn">SDS 資料夾</button><button id="quizbtn">SDS 挑戰</button><button id="full">全螢幕</button><button id="reset">還原擺設</button><button id="home">回原點</button></div>
 <div id="card" class="panel" hidden>
   <h2 id="title"></h2>
   <div id="desc"></div>
+  <div id="sdsline" hidden></div>
   <div id="acts">
+    <button id="opensds" hidden>查看 SDS</button>
     <button id="orbit">環繞檢視</button>
     <button id="move">搬移</button>
     <button id="rotl" hidden>↺ 15°</button>
@@ -56,6 +94,13 @@
     <button id="close">關閉</button>
   </div>
 </div>
+<div id="pins"></div>
+<div id="sds" class="panel" hidden>
+  <div id="sdshead"><button id="sdsback" hidden>‹ 目錄</button><h2 id="sdstitle">SDS 資料夾</h2><button id="sdsclose">關閉</button></div>
+  <div id="sdsbody"></div>
+</div>
+<div id="quiz" class="panel" hidden><div id="quizq"></div><div class="pics" id="quizpics"></div><div id="quizs"></div>
+  <div class="row" style="justify-content:center"><button id="quizskip">跳過</button><button id="quizend">結束挑戰</button></div></div>
 <div id="hint"></div>
 <div id="help" class="panel" hidden><h2>這個瀏覽器無法直接全螢幕</h2><div id="helptext"></div><button id="helpok">知道了</button></div>
 <div id="load">載入中…</div>
