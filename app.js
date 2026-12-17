@@ -287,6 +287,22 @@ async function main() {
   $("reset").onclick = () => { w.reset_layout(); shadowsDirty = true; hint("擺設已還原"); };
   $("home").onclick = () => { w.deselect(); select(-1); home(); };
 
+  // ---- 全螢幕
+  const root = document.documentElement;
+  const enterFull = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exitFull = document.exitFullscreen || document.webkitExitFullscreen;
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const noFull = () => hint("此瀏覽器不支援，請用「加入主畫面」後開啟");
+  $("full").onclick = async () => {
+    if (!enterFull) return noFull();
+    try { await (isFull() ? exitFull.call(document) : enterFull.call(root)); }
+    catch (e) { noFull(); }
+  };
+  for (const ev of ["fullscreenchange", "webkitfullscreenchange"])
+    document.addEventListener(ev, () => ($("full").textContent = isFull() ? "離開全螢幕" : "全螢幕"));
+  // 從主畫面開啟時本來就是全螢幕
+  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) $("full").hidden = true;
+
   // ---- 輸入
   const stick = { id: null, x: 0, y: 0 };
   const joy = $("joy"), knob = $("knob");
