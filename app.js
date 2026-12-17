@@ -300,7 +300,7 @@ async function main() {
       ? "你正在 App 內建的瀏覽器裡。\n請從右上角或右下角選單選「用瀏覽器開啟」（Safari 或 Chrome），再按一次全螢幕。"
       : ios
         ? "1. 用 Safari 開啟本頁\n2. 按「分享」按鈕\n3. 選「加入主畫面」\n4. 從主畫面的圖示開啟，就是全螢幕"
-        : "請開啟瀏覽器選單，選「加到主畫面」，再從主畫面的圖示開啟。";
+        : "1. 用 Chrome 開啟本頁\n2. 按右上角 ⋮\n3. 選「加到主畫面」→「安裝」\n4. 從主畫面的圖示開啟，就是全螢幕";
     $("help").hidden = false;
   };
   $("helpok").onclick = () => ($("help").hidden = true);
@@ -315,7 +315,8 @@ async function main() {
   for (const ev of ["fullscreenchange", "webkitfullscreenchange"])
     document.addEventListener(ev, () => ($("full").textContent = isFull() ? "離開全螢幕" : "全螢幕"));
   // 從主畫面開啟時本來就是全螢幕
-  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) $("full").hidden = true;
+  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches ||
+    (matchMedia("(display-mode: fullscreen)").matches && !isFull())) $("full").hidden = true;
 
   // ---- 輸入
   const stick = { id: null, x: 0, y: 0 };
