@@ -90,8 +90,14 @@ async function main() {
     if (!r.ok) throw new Error(url + " 讀取失敗 (" + r.status + ")");
     return r[type]();
   };
-  const [code, meta, scene] = await Promise.all([
-    get("room.wasm", "arrayBuffer"), get("meta.json", "json"), get("scene.bin", "arrayBuffer")]);
+  const [code, meta, scene, sdsData] = await Promise.all([
+    get("room.wasm", "arrayBuffer"), get("meta.json", "json"), get("scene.bin", "arrayBuffer"), get("sds.json", "json")]);
+  // 每個繪製項目屬於哪個物件群組（繪製順序 = scene.bin 的 part 順序）
+  const partGroup = (() => {
+    const v = new DataView(scene), u = o => v.getUint32(o, true);
+    const base = 28 + u(4) * 44 + u(8) * 32 + u(12) * 16;
+    return Int32Array.from({ length: u(16) }, (_, i) => v.getInt32(base + i * 28, true));
+  })();
   const { instance } = await WebAssembly.instantiate(code, {});
   const w = instance.exports;
 
@@ -274,6 +280,13 @@ async function main() {
     $("title").textContent = g.title;
     $("desc").textContent = g.desc;
     $("move").hidden = !w.is_movable(id);
+    const s = sdsById[g.sds];
+    $("sdsline").hidden = !s;
+    if (s) $("sdsline").textContent = "對應 SDS：" + s.name + "（" + s.un + "）";
+    $("opensds").hidden = !s && g.name !== "SDS_Holder";
+    $("opensds").textContent = s ? "查看 SDS" : "打開 SDS 資料夾";
+    if (quiz.on) quizTap(id);
+    else if (g.name === "SDS_Holder") openLibrary();
   };
   $("close").onclick = () => { w.deselect(); select(-1); };
   $("orbit").onclick = () => { setMove(false); setOrbit(!orbit); if (orbit) hint("拖曳旋轉 · 雙指縮放"); };
@@ -286,6 +299,178 @@ async function main() {
   $("rotr").onclick = () => { w.rotate_selected(15); shadowsDirty = true; };
   $("reset").onclick = () => { w.reset_layout(); shadowsDirty = true; hint("擺設已還原"); };
   $("home").onclick = () => { w.deselect(); select(-1); home(); };
+
+
+  // ---- SDS 資料夾
+  const sdsList = sdsData.items, sdsById = Object.fromEntries(sdsList.map(s => [s.id, s]));
+  const groupsOf = sid => meta.groups.map((g, i) => (g.sds === sid ? i : -1)).filter(i => i >= 0);
+  const PIC = { flame: "易燃", corr: "腐蝕", excl: "警告／刺激" };
+  const pics = s => `<div class="pics">${s.pictos.map(p => `<img src="sds/${p}.png" alt="${PIC[p]}" title="${PIC[p]}">`).join("")}</div>`;
+  const sig = s => `<span class="sig${s.signal === "警告" ? " warn" : ""}">${s.signal}</span>`;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let highlight = new Set();
+  const setHighlight = ids => { highlight = new Set(ids); };
+
+  // 把相機移到物件前方 1.7 m、看著它
+  const groupPos = id => {
+    const d = drawList();
+    for (let k = 0; k < partGroup.length; k++)
+      if (partGroup[k] === id) return [d[k * STRIDE + 16], d[k * STRIDE + 17], d[k * STRIDE + 18]];
+    return null;
+  };
+  const goTo = id => {
+    const p = groupPos(id);
+    if (!p) return;
+    const b = meta.bounds;
+    let dx = -p[0], dz = -p[2];
+    const l = Math.hypot(dx, dz) || 1;
+    const ex = Math.min(Math.max(p[0] + dx / l * 1.7, b.min[0] + 0.3), b.max[0] - 0.3);
+    const ez = Math.min(Math.max(p[2] + dz / l * 1.7, b.min[2] + 0.3), b.max[2] - 0.3);
+    const ey = 1.55, ty = p[1] + 0.3;
+    const vx = p[0] - ex, vz = p[2] - ez;
+    const yaw = Math.atan2(vx, vz) * 180 / Math.PI;
+    const pitch = Math.atan2(ey - ty, Math.hypot(vx, vz)) * 180 / Math.PI;
+    if (orbit) setOrbit(false);
+    w.set_view(ex, ey, ez, yaw, pitch);
+  };
+
+  const openLibrary = () => {
+    $("sds").hidden = false; $("sdsback").hidden = true;
+    $("sdstitle").textContent = "SDS 資料夾";
+    $("sdsbody").innerHTML = `<div style="font-size:13px;color:#aab4b9;margin-bottom:10px">本儲藏室共 ${sdsList.length} 份安全資料表。點一份查看標示與內容，也可以找出房間裡哪些容器屬於它。</div>` +
+      sdsList.map(s => `<button class="sdsitem" data-id="${s.id}">${pics(s)}<div><b>${esc(s.name)}</b><small>${esc(s.un)} · ${s.signal} · ${groupsOf(s.id).length} 個容器</small></div></button>`).join("") +
+      `<div class="note">${esc(sdsData.note)}</div>`;
+    $("sdsbody").scrollTop = 0;
+    for (const b of $("sdsbody").querySelectorAll(".sdsitem")) b.onclick = () => openSds(b.dataset.id);
+    setHighlight([]);
+  };
+  const openSds = sid => {
+    const s = sdsById[sid], ids = groupsOf(sid);
+    $("sds").hidden = false; $("sdsback").hidden = false;
+    $("sdstitle").textContent = s.name;
+    const kv = o => `<dl class="kv">${Object.entries(o).map(([k, v]) => `<dt>${esc(k)}</dt><dd style="margin:0">${esc(v)}</dd>`).join("")}</dl>`;
+    const sec = (t, body, open) => `<details${open ? " open" : ""}><summary>${t}</summary>${body}</details>`;
+    const p = t => `<div style="font-size:13px;color:#c6ced2">${esc(t)}</div>`;
+    $("sdsbody").innerHTML = `
+      <div class="big" style="display:flex;gap:12px;align-items:center">${pics(s)}<div>${sig(s)}<div style="font-size:13px;color:#aab4b9;margin-top:4px">${esc(s.en)}</div></div></div>
+      <img class="lab" src="textures/${s.label}" alt="容器標籤">
+      ${sec("1. 物品與廠商資料", kv({ "名稱": s.name, "英文名": s.en, "建議用途": s.use, "供應商": s.supplier }), false)}
+      ${sec("2. 危害辨識（GHS 標示）", `<div class="row">${sig(s)}</div><b style="font-size:13px">危害警告訊息</b><ul class="h">${s.hazards.map(h => `<li>${esc(h)}</li>`).join("")}</ul><b style="font-size:13px">危害防範措施</b><ul class="h">${s.precautions.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`, true)}
+      ${sec("3. 成分辨識", kv({ "成分": s.comp, "CAS No.": s.cas }), false)}
+      ${sec("4. 急救措施", kv(s.firstAid), false)}
+      ${sec("5. 滅火措施", p(s.fire), false)}
+      ${sec("6. 洩漏處理", p(s.spill), false)}
+      ${sec("7. 安全處置與儲存", kv({ "處置": s.handling, "儲存": s.storage }), false)}
+      ${sec("8. 暴露預防（個人防護）", p(s.ppe), false)}
+      ${sec("9. 物理化學性質", kv(s.props), false)}
+      ${sec("14. 運送資料", kv({ "聯合國編號": s.un, "危險物分類": s.cls }), false)}
+      ${sec(`這個房間裡屬於本 SDS 的容器（${ids.length}）`, `
+        <div class="row"><button id="hlall">在場景中標示</button></div>
+        ${ids.map(i => `<div class="cont"><span>${esc(meta.groups[i].title)} <small style="color:#8f9ba1">${esc(meta.groups[i].name)}</small></span><button data-go="${i}">前往</button></div>`).join("")}`, true)}
+      <div class="note">${esc(sdsData.note)}</div>`;
+    $("sdsbody").scrollTop = 0;
+    $("hlall").onclick = () => { setHighlight(ids); hint(`已標示 ${ids.length} 個「${s.name}」容器`); if (innerWidth < 700) $("sds").hidden = true; };
+    for (const b of $("sdsbody").querySelectorAll("[data-go]")) b.onclick = () => {
+      const i = +b.dataset.go;
+      setHighlight(ids); goTo(i); if (innerWidth < 700) $("sds").hidden = true;
+    };
+    setHighlight(ids);
+  };
+  $("sdsbtn").onclick = () => { if (quiz.on) endQuiz(); openLibrary(); };
+  $("sdsback").onclick = openLibrary;
+  $("sdsclose").onclick = () => { $("sds").hidden = true; setHighlight([]); };
+  $("opensds").onclick = () => {
+    const g = meta.groups[selected];
+    if (g && g.sds) openSds(g.sds); else openLibrary();
+  };
+
+  // ---- SDS 挑戰：看 SDS 標示，在房間裡找出對應的容器
+  const quiz = { on: false, list: [], n: 0, score: 0, miss: 0, found: new Set(), t0: 0 };
+  const ROUNDS = 6;
+  const quizClues = s => {
+    const c = [`找出一個裝有「${s.name}」的容器`];
+    if (s.un.startsWith("UN")) c.push(`找出聯合國編號 ${s.un} 的容器`);
+    // 只用這份 SDS 獨有的危害敘述當提示，避免一題多解
+    const own = s.hazards.filter(h => !sdsList.some(o => o !== s && o.hazards.includes(h)));
+    if (own.length) c.push(`找出 SDS 寫著「${own[0].replace(/^\S+\s/, "")}」的容器`);
+    return c;
+  };
+  const nextQuestion = () => {
+    if (quiz.n >= quiz.list.length) return finishQuiz();
+    const s = quiz.list[quiz.n];
+    const clues = quizClues(s);
+    quiz.q = clues[Math.floor(Math.random() * clues.length)];
+    $("quiz").className = "panel";
+    $("quizq").textContent = `第 ${quiz.n + 1}/${quiz.list.length} 題：${quiz.q}`;
+    $("quizpics").innerHTML = s.pictos.map(p => `<img src="sds/${p}.png" style="width:38px;height:38px" alt="">`).join("");
+    $("quizs").textContent = `得分 ${quiz.score} · 點擊場景中的容器作答`;
+    setHighlight([]);
+  };
+  const startQuiz = () => {
+    $("sds").hidden = true; w.deselect(); select(-1);
+    const pool = sdsList.filter(s => groupsOf(s.id).length).sort(() => Math.random() - 0.5);
+    Object.assign(quiz, { on: true, list: pool.slice(0, ROUNDS), n: 0, score: 0, miss: 0, t0: performance.now() });
+    $("quiz").hidden = false; $("quizbtn").classList.add("on");
+    home(); nextQuestion();
+  };
+  const endQuiz = () => { quiz.on = false; $("quiz").hidden = true; $("quizbtn").classList.remove("on"); setHighlight([]); };
+  const finishQuiz = () => {
+    const sec = Math.round((performance.now() - quiz.t0) / 1000);
+    $("quiz").className = "panel ok";
+    $("quizq").textContent = `挑戰完成！得分 ${quiz.score} / ${quiz.list.length * 10}`;
+    $("quizpics").innerHTML = "";
+    $("quizs").textContent = `答錯 ${quiz.miss} 次 · 用時 ${sec} 秒 · 按「SDS 挑戰」再玩一次`;
+    quiz.on = false; $("quizbtn").classList.remove("on");
+  };
+  const quizTap = id => {
+    const g = meta.groups[id], s = quiz.list[quiz.n];
+    $("card").hidden = true; selected = -1;
+    if (!g || !g.sds) { hint("這不是化學品容器，換一個試試"); return; }
+    if (g.sds === s.id) {
+      quiz.score += quiz.wrongThis ? 5 : 10; quiz.wrongThis = false;
+      $("quiz").className = "panel ok";
+      $("quizs").textContent = `答對！「${g.title}」屬於 ${s.name} 的 SDS`;
+      setHighlight(groupsOf(s.id));
+      quiz.n++;
+      setTimeout(() => { w.deselect(); nextQuestion(); }, 1600);
+    } else {
+      quiz.miss++; quiz.wrongThis = true;
+      $("quiz").className = "panel bad";
+      $("quizs").textContent = `不對，這個是「${sdsById[g.sds].name}」。再找找看（可打開 SDS 資料夾比對）`;
+      w.deselect();
+    }
+  };
+  $("quizbtn").onclick = () => (quiz.on ? endQuiz() : startQuiz());
+  $("quizend").onclick = endQuiz;
+  $("quizskip").onclick = () => { if (!quiz.on) return endQuiz(); setHighlight(groupsOf(quiz.list[quiz.n].id)); hint("發亮的就是答案"); quiz.n++; setTimeout(nextQuestion, 1800); };
+
+  // 標示中的物件：加亮並在上方畫 ▼
+  const pinsEl = $("pins");
+  function applyHighlight(now) {
+    if (!highlight.size) { if (pinsEl.childElementCount) pinsEl.textContent = ""; return; }
+    const d = drawList(), glow = 0.55 + 0.45 * Math.sin(now / 220);
+    const top = new Map();
+    for (let k = 0; k < partGroup.length; k++) {
+      const gid = partGroup[k];
+      if (!highlight.has(gid)) continue;
+      const o = k * STRIDE;
+      d[o + 3] = Math.max(d[o + 3], glow);
+      if (!top.has(gid)) top.set(gid, [d[o + 16], d[o + 17], d[o + 18]]);
+    }
+    const vp = f32(w.view_ptr(), 16), cw = canvas.clientWidth, ch = canvas.clientHeight;
+    let html = "";
+    for (const [gid, p] of top) {
+      const y = p[1] + (meta.groups[gid].name.startsWith("Bottle") ? 0.36 : 1.25);
+      const cx = vp[0] * p[0] + vp[4] * y + vp[8] * p[2] + vp[12];
+      const cy = vp[1] * p[0] + vp[5] * y + vp[9] * p[2] + vp[13];
+      const cwv = vp[3] * p[0] + vp[7] * y + vp[11] * p[2] + vp[15];
+      if (cwv <= 0.05) continue;
+      const sx = (cx / cwv * 0.5 + 0.5) * cw, sy = (0.5 - cy / cwv * 0.5) * ch;
+      if (sx < -20 || sy < -20 || sx > cw + 20 || sy > ch + 20) continue;
+      html += `<div class="pin" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px">▼</div>`;
+    }
+    pinsEl.innerHTML = html;
+  }
 
   // ---- 全螢幕
   const root = document.documentElement;
@@ -413,12 +598,13 @@ async function main() {
       -stick.y + key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown"),
       held.up - held.down + key("KeyE") - key("KeyQ"));
     if (shadowsDirty) { renderShadows(); shadowsDirty = false; }
+    applyHighlight(now);
     render();
     requestAnimationFrame(loop);
   }
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
   $("load").hidden = true;
-  hint("左下搖桿走動 · 滑動轉視角 · 點物件看資訊");
+  hint("左下搖桿走動 · 滑動轉視角 · 點物件看資訊 · 右上「SDS 挑戰」開始遊戲");
   requestAnimationFrame(loop);
 }
 
