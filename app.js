@@ -85,8 +85,10 @@ async function main() {
   const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
   if (!gl) throw new Error("這個瀏覽器不支援 WebGL2");
 
+  // VER：資料檔的版本號，每次更新場景或資料就換一個，手機才不會拿到舊快取（index.html 的 app.js?v= 也要同步改）
+  const VER = "20261218a";
   const get = async (url, type) => {
-    const r = await fetch(url);
+    const r = await fetch(url + "?v=" + VER);
     if (!r.ok) throw new Error(url + " 讀取失敗 (" + r.status + ")");
     return r[type]();
   };
