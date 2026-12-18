@@ -404,40 +404,143 @@
       text-shadow: 0 0 4px #000;
     }
 
-    #quiz {
+    #task {
       padding: 8px 12px;
+      border-color: #e8a317;
     }
 
-    #quizq {
+    #taskt {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      color: #ffd27a;
     }
 
-    #quiz .row {
-      margin: 6px 0 0;
-    }
-
-    #quiz .row button {
-      min-height: 36px;
-      padding: 0 10px;
-    }
-
-    #quizs {
+    #taskd {
       font-size: 13px;
-      color: #aab4b9;
+      color: #c6ced2;
       margin-top: 2px;
     }
 
-    #quiz .pics {
-      margin-top: 6px;
+    #doc {
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(62px + env(safe-area-inset-top));
+      bottom: 10px;
+      width: min(560px, calc(100% - 20px));
+      background: #1b2023f7;
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+      overflow: hidden;
     }
 
-    #quiz.ok {
-      border-color: #3fbf6f;
+    #dochead {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #ffffff1f;
     }
 
-    #quiz.bad {
-      border-color: #e04848;
+    #dochead h2 {
+      flex: 1;
+      margin: 0;
+      font-size: 17px;
+    }
+
+    #docbody {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 10px 14px 18px;
+      touch-action: pan-y;
+      user-select: text;
+      -webkit-user-select: text;
+      font-size: 13px;
+      color: #c6ced2;
+    }
+
+    #docbody h3 {
+      margin: 14px 0 4px;
+      font-size: 15px;
+      color: #eef1f2;
+    }
+
+    #docbody p {
+      margin: 4px 0;
+    }
+
+    .dt {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+    }
+
+    .dt th,
+    .dt td {
+      border-bottom: 1px solid #ffffff1f;
+      padding: 5px 4px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .dt th {
+      color: #8f9ba1;
+      font-weight: 600;
+    }
+
+    .dt small {
+      display: block;
+      color: #8f9ba1;
+    }
+
+    .dt input,
+    .dt select,
+    .jrow select {
+      font: inherit;
+      color: #eef1f2;
+      background: #101416;
+      border: 1px solid #ffffff40;
+      border-radius: 8px;
+      min-height: 38px;
+    }
+
+    .dt input {
+      width: 56px;
+      padding: 0 6px;
+      text-align: center;
+    }
+
+    .jrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+    }
+
+    .jrow span {
+      flex: 1;
+    }
+
+    .jrow select {
+      padding: 0 6px;
+    }
+
+    .good {
+      color: #5fd68a;
+    }
+
+    .bad {
+      color: #ff7a7a;
+    }
+
+    .sum {
+      margin: 10px 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ffffff12;
     }
 
     [hidden] {
@@ -454,15 +557,13 @@
   <div id="updown"><button id="crouch">蹲下</button></div>
   <div id="top">
     <button id="menu" aria-expanded="false">☰ 選單</button>
-    <div id="menuitems" hidden><button id="sdsbtn">SDS 資料夾</button><button id="quizbtn">SDS 挑戰</button><button
+    <div id="menuitems" hidden><button id="sdsbtn">SDS 資料夾</button><button id="taskbtn">重新開始任務</button><button
         id="full">全螢幕</button><button id="reset">還原擺設</button><button id="home">回原點</button></div>
   </div>
   <div id="left">
-    <div id="quiz" class="panel" hidden>
-      <div id="quizq"></div>
-      <div class="pics" id="quizpics"></div>
-      <div id="quizs"></div>
-      <div class="row"><button id="quizskip">跳過</button><button id="quizend">結束挑戰</button></div>
+    <div id="task" class="panel">
+      <div id="taskt"></div>
+      <div id="taskd"></div>
     </div>
     <div id="card" class="panel" hidden>
       <h2 id="title"></h2>
@@ -470,6 +571,7 @@
       <div id="sdsline" hidden></div>
       <div id="acts">
         <button id="opensds" hidden>查看 SDS</button>
+        <button id="opendoc" hidden>查看桌上文件</button>
         <button id="orbit">環繞檢視</button>
         <button id="move">搬移</button>
         <button id="rotl" hidden>↺ 15°</button>
@@ -485,6 +587,12 @@
       <h2 id="sdstitle">SDS 資料夾</h2><button id="sdsclose">關閉</button>
     </div>
     <div id="sdsbody"></div>
+  </div>
+  <div id="doc" class="panel" hidden>
+    <div id="dochead">
+      <h2>桌上文件：儲存量清點表</h2><button id="docclose">關閉</button>
+    </div>
+    <div id="docbody"></div>
   </div>
   <div id="hint"></div>
   <div id="help" class="panel" hidden>
