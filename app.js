@@ -307,7 +307,8 @@ async function main() {
   // ---- SDS 資料夾
   const sdsList = sdsData.items, sdsById = Object.fromEntries(sdsList.map(s => [s.id, s]));
   const groupsOf = sid => meta.groups.map((g, i) => (g.sds === sid ? i : -1)).filter(i => i >= 0);
-  const PIC = { flame: "易燃", corr: "腐蝕", excl: "警告／刺激" };
+  const PIC = { ox: "氧化性", flame: "易燃", bomb: "爆炸物", skull: "急毒性", corr: "腐蝕",
+    gas: "高壓氣體", health: "健康危害", env: "環境危害", excl: "警告／刺激" };
   const pics = s => `<div class="pics">${s.pictos.map(p => `<img src="sds/${p}.png" alt="${PIC[p]}" title="${PIC[p]}">`).join("")}</div>`;
   const sig = s => `<span class="sig${s.signal === "警告" ? " warn" : ""}">${s.signal}</span>`;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
