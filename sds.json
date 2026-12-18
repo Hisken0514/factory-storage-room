@@ -231,13 +231,14 @@
    "cls": "第 8 類 腐蝕性物質，包裝等級 III",
    "signal": "危險",
    "pictos": [
-    "corr"
+    "corr", "env"
    ],
    "label": "label_naocl.png",
    "use": "消毒、漂白、廢水處理",
    "hazards": [
     "H290 可能腐蝕金屬",
     "H314 造成嚴重皮膚灼傷和眼睛損傷",
+    "H400 對水生生物毒性極大",
     "EUH031 遇酸釋出毒性氣體"
    ],
    "precautions": [
@@ -317,15 +318,13 @@
    "un": "UN 2014",
    "cls": "第 5.1 類 氧化性物質（副危險 8），包裝等級 II",
    "signal": "危險",
-   "pictos": [
-    "corr",
-    "excl"
-   ],
+   "pictos": ["ox", "corr", "excl"],
    "label": "label_h2o2.png",
    "use": "漂白、消毒、蝕刻",
    "hazards": [
+    "H272 可能加劇燃燒；氧化劑",
     "H302 吞食有害",
-    "H318 造成嚴重眼睛損傷",
+    "H314 造成嚴重皮膚灼傷和眼睛損傷",
     "H412 對水生生物有害並具長期影響"
    ],
    "precautions": [
