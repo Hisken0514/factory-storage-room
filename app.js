@@ -297,6 +297,9 @@ async function main() {
   };
   $("rotl").onclick = () => { w.rotate_selected(-15); shadowsDirty = true; };
   $("rotr").onclick = () => { w.rotate_selected(15); shadowsDirty = true; };
+  const menuOpen = on => { $("menuitems").hidden = !on; $("menu").setAttribute("aria-expanded", on); $("menu").classList.toggle("on", on); };
+  $("menu").onclick = () => menuOpen($("menuitems").hidden);
+  $("menuitems").addEventListener("click", () => menuOpen(false));
   $("reset").onclick = () => { w.reset_layout(); shadowsDirty = true; hint("擺設已還原"); };
   $("home").onclick = () => { w.deselect(); select(-1); home(); };
 
@@ -532,6 +535,7 @@ async function main() {
   const points = new Map();
   let dragging = null, tapStart = null, pinch = 0;
   canvas.addEventListener("pointerdown", e => {
+    menuOpen(false);
     canvas.setPointerCapture(e.pointerId);
     points.set(e.pointerId, [e.clientX, e.clientY]);
     if (points.size === 1) {
@@ -604,7 +608,7 @@ async function main() {
   }
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
   $("load").hidden = true;
-  hint("左下搖桿走動 · 滑動轉視角 · 點物件看資訊 · 右上「SDS 挑戰」開始遊戲");
+  hint("左下搖桿走動 · 滑動轉視角 · 點物件看資訊 · 右上「選單」→「SDS 挑戰」開始遊戲");
   requestAnimationFrame(loop);
 }
 
