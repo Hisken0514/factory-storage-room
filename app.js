@@ -160,8 +160,8 @@ async function main() {
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-      [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
@@ -307,8 +307,10 @@ async function main() {
   // ---- SDS 資料夾
   const sdsList = sdsData.items, sdsById = Object.fromEntries(sdsList.map(s => [s.id, s]));
   const groupsOf = sid => meta.groups.map((g, i) => (g.sds === sid ? i : -1)).filter(i => i >= 0);
-  const PIC = { ox: "氧化性", flame: "易燃", bomb: "爆炸物", skull: "急毒性", corr: "腐蝕",
-    gas: "高壓氣體", health: "健康危害", env: "環境危害", excl: "警告／刺激" };
+  const PIC = {
+    ox: "氧化性", flame: "易燃", bomb: "爆炸物", skull: "急毒性", corr: "腐蝕",
+    gas: "高壓氣體", health: "健康危害", env: "環境危害", excl: "警告／刺激"
+  };
   const pics = s => `<div class="pics">${s.pictos.map(p => `<img src="sds/${p}.png" alt="${PIC[p]}" title="${PIC[p]}">`).join("")}</div>`;
   const sig = s => `<span class="sig${s.signal === "警告" ? " warn" : ""}">${s.signal}</span>`;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -524,13 +526,12 @@ async function main() {
   joy.addEventListener("pointerup", endStick);
   joy.addEventListener("pointercancel", endStick);
 
-  const held = { up: 0, down: 0 };
-  for (const k of ["up", "down"]) {
-    const b = $(k);
-    b.addEventListener("pointerdown", e => { b.setPointerCapture(e.pointerId); held[k] = 1; });
-    for (const ev of ["pointerup", "pointercancel"]) b.addEventListener(ev, () => (held[k] = 0));
-    b.addEventListener("contextmenu", e => e.preventDefault());
-  }
+  let crouching = false;
+  $("crouch").onclick = () => {
+    crouching = !crouching;
+    $("crouch").textContent = crouching ? "站起來" : "蹲下";
+  };
+  addEventListener("keydown", e => { if (e.code === "KeyC") $("crouch").click(); });
 
   const ndc = e => [e.clientX / canvas.clientWidth * 2 - 1, 1 - e.clientY / canvas.clientHeight * 2];
   const points = new Map();
@@ -583,7 +584,7 @@ async function main() {
   const keys = new Set();
   addEventListener("keydown", e => keys.add(e.code));
   addEventListener("keyup", e => keys.delete(e.code));
-  addEventListener("blur", () => { keys.clear(); held.up = held.down = 0; endStick(); });
+  addEventListener("blur", () => { keys.clear(); endStick(); });
   const key = (...c) => c.some(k => keys.has(k)) ? 1 : 0;
 
   function resize() {
@@ -598,10 +599,13 @@ async function main() {
     last = now;
     resize();
     const fast = key("ShiftLeft", "ShiftRight") ? 3 : 1;
+    const eyeY = f32(w.view_ptr(), 19)[17];
+    const target = crouching ? 0.95 : 1.62;
+    const lift = Math.max(-1, Math.min(1, (target - eyeY) / (1.4 * Math.max(dt * fast, 0.001))));
     w.frame(dt * fast, canvas.width / Math.max(canvas.height, 1),
       stick.x + key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft"),
       -stick.y + key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown"),
-      held.up - held.down + key("KeyE") - key("KeyQ"));
+      lift);
     if (shadowsDirty) { renderShadows(); shadowsDirty = false; }
     applyHighlight(now);
     render();
