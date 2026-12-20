@@ -397,7 +397,7 @@ async function main() {
   const HOLDER = gidOf("SDS_Holder"), DESK = gidOf("Office_Desk");
   const STEPS = [
     { t: "任務 1/2：先看牆上的 SDS", d: "走到牆邊，點一下「SDS 安全資料表架」，看看這間儲藏室有哪些化學品。", at: HOLDER },
-    { t: "任務 2/2：清點桌上的文件", d: "SDS 看完了。走到桌子，點一下桌上的文件，清點各化學品的容器數量，判斷有沒有達到法定管制量。", at: DESK }
+    { t: "任務 2/2：點擊容器清點數量", d: "在房間裡逐一點擊各化學品容器，左上角會自動累計數量（再點一次取消）。點完後走到桌子點文件，確認清點表並判斷有沒有達到法定管制量。", at: DESK }
   ];
   const taskTarget = () => (task.step < STEPS.length ? STEPS[task.step].at : -1);
   const setStep = n => {
@@ -406,6 +406,7 @@ async function main() {
     $("taskt").textContent = s ? s.t : "任務完成";
     $("taskd").textContent = s ? s.d : task.msg;
     $("task").style.borderColor = s ? "" : "#3fbf6f";
+    if (typeof renderCount === "function") renderCount();
   };
 
   // 場景裡每種化學品的實際容器數（容量從物件標題的「xxx L」讀出）
@@ -426,6 +427,49 @@ async function main() {
     .reduce((a, id) => a + liters(id) * (law.classes[c].unit === "kg" ? dens(id) : 1), 0);
   const OPTS = ["未達管制量", "達管制量以上"];
 
+  // ---- 點擊清點：在場景裡點容器 → 計數 +1（再點一次取消），結果即時顯示在左上角
+  const counted = new Set();       // 已清點的容器（物件群組 id）
+  let countMode = true;
+  const countable = id => id >= 0 && !!meta.groups[id].sds && volOf(meta.groups[id]) > 0;
+  const recount = () => {
+    doc.counts = {};
+    for (const gid of counted) {
+      const g = meta.groups[gid], v = volOf(g), c = doc.counts[g.sds] || (doc.counts[g.sds] = {});
+      c[v] = (c[v] || 0) + 1;
+    }
+  };
+  const countActive = () => task.step >= 1 && !doc.done;
+  const renderCount = () => {
+    const el = $("count");
+    el.hidden = !countActive();
+    if (el.hidden) return;
+    const tot = counted.size;
+    el.innerHTML = `<div class="ch"><b>清點中　已點 ${tot} 個容器</b><button id="cmode" class="${countMode ? "on" : ""}">${countMode ? "點擊計數：開" : "點擊計數：關"}</button></div>
+      <div class="cl">${CHEMS.map(id => {
+        const mine = doc.counts[id] || {};
+        const parts = SIZES.filter(s => mine[s]).map(s => `${s} L × ${mine[s]}`).join("、");
+        return `<div class="${parts ? "has" : ""}"><span>${esc(sdsById[id].name)}</span><span>${parts ? parts + `（${fmt(playerLiters(id))} L）` : "—"}</span></div>`;
+      }).join("")}</div>
+      <div class="ca"><button id="cundo">取消上一個</button><button id="cclear">全部重數</button><button id="cdoc">開啟清點表</button></div>`;
+  };
+  const toggleCount = gid => {
+    const g = meta.groups[gid], on = !counted.has(gid);
+    if (on) counted.add(gid); else counted.delete(gid);
+    lastCounted = on ? gid : (lastCounted === gid ? -1 : lastCounted);
+    recount(); renderCount();
+    const n = (doc.counts[g.sds] || {})[volOf(g)] || 0;
+    hint(`${on ? "+1" : "−1"}　${sdsById[g.sds].name} ${volOf(g)} L（目前 ${n} 個）`);
+    if (!$("doc").hidden) renderDoc();
+  };
+  let lastCounted = -1;
+  $("count").addEventListener("click", e => {
+    const id = e.target.id;
+    if (id === "cmode") { countMode = !countMode; renderCount(); hint(countMode ? "點擊容器就會計數" : "已關閉點擊計數，點物件會顯示資訊"); }
+    else if (id === "cundo") { if (lastCounted >= 0) toggleCount(lastCounted); else hint("沒有可取消的項目"); }
+    else if (id === "cclear") { counted.clear(); lastCounted = -1; recount(); renderCount(); if (!$("doc").hidden) renderDoc(); hint("已清空，重新開始數"); }
+    else if (id === "cdoc") openDoc();
+  });
+
   const renderDoc = () => {
     const L = law.classes, cls = Object.keys(L);
     const names = c => CHEMS.filter(id => law.chems[id].cls === c).map(id => esc(sdsById[id].name)).join("、");
@@ -438,13 +482,13 @@ async function main() {
       ${free.length ? `<tr><td>不屬公共危險物品</td><td>—</td><td>${free.map(id => esc(sdsById[id].name)).join("、")}</td></tr>` : ""}
       </table>
       <h3>二、盤點表</h3>
-      <p>在房間裡數出每種化學品各有幾個容器，填入下表（以滿桶、滿瓶計）。容器容量寫在物件名稱上；可用 SDS 資料夾的「在場景中標示」找出同一種化學品。</p>
+      <p>在房間裡<b>直接點擊每個容器</b>，左上角與下表的數量就會自動 +1（再點一次取消，以滿桶、滿瓶計）。可用 SDS 資料夾的「在場景中標示」找出同一種化學品。</p>
       <table class="dt"><tr><th>化學品</th>${SIZES.map(s => `<th>${s} L</th>`).join("")}<th>合計</th></tr>`;
     for (const id of CHEMS) {
       const t = truth[id] || { n: {}, liters: 0 };
       const mine = doc.counts[id] || {};
       h += `<tr><td>${esc(sdsById[id].name)}</td>` + SIZES.map(s => {
-        if (!doc.done) return `<td><input class="cin" type="number" inputmode="numeric" min="0" max="99" data-id="${id}" data-size="${s}" value="${mine[s] ?? ""}"></td>`;
+        if (!doc.done) return `<td class="cnum${mine[s] ? " has" : ""}">${mine[s] || 0}</td>`;
         const ok = (mine[s] || 0) === (t.n[s] || 0);
         return `<td class="${ok ? "good" : "bad"}">${mine[s] || 0}${ok ? "" : ` → ${t.n[s] || 0}`}</td>`;
       }).join("") + `<td id="tot-${id}">${fmt(playerLiters(id))} L</td></tr>`;
@@ -477,17 +521,10 @@ async function main() {
     $("doc").hidden = false; renderDoc();
     $("docbody").scrollTop = 0;
   };
-  const resetDoc = () => { doc.counts = {}; doc.judge = {}; doc.done = false; };
+  const resetDoc = () => { counted.clear(); lastCounted = -1; doc.counts = {}; doc.judge = {}; doc.done = false; renderCount(); };
   $("docclose").onclick = () => ($("doc").hidden = true);
   $("opendoc").onclick = openDoc;
   $("taskbtn").onclick = () => { resetDoc(); $("doc").hidden = true; setStep(0); hint("任務重新開始"); };
-  $("docbody").addEventListener("input", e => {
-    const el = e.target;
-    if (!el.classList.contains("cin")) return;
-    const { id, size } = el.dataset;
-    (doc.counts[id] || (doc.counts[id] = {}))[size] = Math.max(0, Math.min(99, parseInt(el.value, 10) || 0));
-    $("tot-" + id).textContent = fmt(playerLiters(id)) + " L";
-  });
   $("docbody").addEventListener("change", e => {
     if (e.target.classList.contains("jsel")) doc.judge[e.target.dataset.c] = e.target.value;
   });
@@ -517,14 +554,15 @@ async function main() {
   function applyHighlight(now) {
     const show = new Set(highlight), tgt = taskTarget();
     if (tgt >= 0) show.add(tgt);
-    if (!show.size) { if (pinsEl.childElementCount) pinsEl.textContent = ""; return; }
+    const cnt = countActive() ? counted : new Set();
+    if (!show.size && !cnt.size) { if (pinsEl.childElementCount) pinsEl.textContent = ""; return; }
     const d = drawList(), glow = 0.55 + 0.45 * Math.sin(now / 220);
     const top = new Map();
     for (let k = 0; k < partGroup.length; k++) {
       const gid = partGroup[k];
-      if (!show.has(gid)) continue;
+      if (!show.has(gid) && !cnt.has(gid)) continue;
       const o = k * STRIDE;
-      d[o + 3] = Math.max(d[o + 3], glow);
+      if (show.has(gid)) d[o + 3] = Math.max(d[o + 3], glow);
       if (!top.has(gid)) top.set(gid, [d[o + 16], d[o + 17], d[o + 18]]);
     }
     const vp = f32(w.view_ptr(), 16), cw = canvas.clientWidth, ch = canvas.clientHeight;
@@ -537,7 +575,8 @@ async function main() {
       if (cwv <= 0.05) continue;
       const sx = (cx / cwv * 0.5 + 0.5) * cw, sy = (0.5 - cy / cwv * 0.5) * ch;
       if (sx < -20 || sy < -20 || sx > cw + 20 || sy > ch + 20) continue;
-      html += `<div class="pin" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px">▼</div>`;
+      const ok = cnt.has(gid) && !show.has(gid);
+      html += `<div class="pin${ok ? " ok" : ""}" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px">${ok ? "✔" : "▼"}</div>`;
     }
     pinsEl.innerHTML = html;
   }
@@ -637,7 +676,10 @@ async function main() {
     if (dragging === e.pointerId) { w.drag_end(); dragging = null; shadowsDirty = true; }
     if (e.type === "pointerup" && tapStart && points.size === 0 && performance.now() - tapStart.t < 400) {
       const id = w.tap(...ndc(e));
-      if (id !== selected) select(id);
+      if (countMode && countActive() && countable(id)) {
+        toggleCount(id);
+        w.deselect(); if (selected >= 0) select(-1);
+      } else if (id !== selected) select(id);
     }
     if (points.size === 0) tapStart = null;
   };
